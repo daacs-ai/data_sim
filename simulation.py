@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 
 fake = Faker()
 
+
 # Config
 NUM_PROJECTS = 5
 NUM_TRIALS = 20
