@@ -1,0 +1,61 @@
+activities:
+  - name: Create Project
+    entity: Project
+    type: User Activity
+    attributes: []
+    scope: Trial Genie
+
+  - name: Create Trial
+    entity: Trial
+    type: User Activity
+    attributes:
+      - trial_id
+    scope: Trial Genie
+
+  - name: Close Trial
+    entity: Trial
+    type: User Activity
+    attributes:
+      - trial_id
+      - user_id
+      - trial_status
+    scope: Trial Genie
+
+  - name: Promote Entries
+    entity: Trial
+    type: User Activity
+    attributes:
+      - trial_id
+    scope: Trial Genie
+
+  - name: Record Trait Observations
+    entity: Field
+    type: User Activity
+    attributes:
+      - user_id
+      - observation_id
+      - observation_to_be_recorded_at
+    scope: Field Deployment Scope
+
+  - name: Record Other Observations
+    entity: Field
+    type: User Activity
+    attributes:
+      - observation_id
+    scope: Field Deployment Scope
+
+  - name: Plant Seeds
+    entity: Field
+    type: Offline Activity
+    attributes:
+      - trial_id
+      - location_id
+    scope: Field Deployment Scope
+
+  - name: Harvest Plants
+    entity: Field
+    type: Offline Activity
+    attributes:
+      - trial_id
+      - location_id
+    scope: Field Deployment Scope

@@ -1,0 +1,50 @@
+entities:
+  Project:
+    id: project_id
+    attributes:
+      - Project_ID
+      - Project Objective
+      - Segment
+      - Sub Segment
+    scope: Field Deployment Scope
+    type: System Entity
+    out_of_scope: true
+
+  Trial:
+    id: trial_id
+    attributes:
+      - Trial Type
+      - Design Type
+      - Year of Trial
+      - Entries
+      - Season
+      - Replications
+      - Locations
+      - Accession Source
+      - Traits to be Captured
+      - Field Design
+      - Field IDs
+    scope: Field Deployment Scope
+    type: System Entity
+
+  Field:
+    id: plot_id
+    attributes:
+      - Field Location
+      - Region
+    scope: Field Deployment Scope
+    type: System Entity
+
+  Seed:
+    id: entity_id
+    attributes:
+      - Accession Source
+    scope: Field Deployment Scope
+    type: System Entity
+
+  User:
+    id: user_id
+    attributes:
+      - User_ID
+    scope: Field Deployment Scope
+    type: User Entity

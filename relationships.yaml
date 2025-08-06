@@ -1,0 +1,30 @@
+relationships:
+  - source_entity: Trial
+    target_entity: Project
+    relationship_type: many_to_one
+    via: project_id
+
+  - source_entity: Trial
+    target_entity: Field
+    relationship_type: one_to_many
+    via: field_id (within Field IDs attribute)
+
+  - source_entity: Trial
+    target_entity: Seed
+    relationship_type: many_to_many
+    via: Entries or Accession Source
+
+  - source_entity: Field
+    target_entity: User
+    relationship_type: many_to_one
+    via: user_id
+
+  - source_entity: Trial
+    target_entity: User
+    relationship_type: many_to_one
+    via: user_id (for Close Trial activity)
+
+  - source_entity: Field
+    target_entity: Trial
+    relationship_type: many_to_one
+    via: trial_id (for activities like Plant Seeds, Harvest Plants)
