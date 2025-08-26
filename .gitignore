@@ -1,7 +1,7 @@
 /activities_log.csv
-/fields.csv
-/projects.csv
-/seeds.csv
-/trials.csv
-/users.csv
+/customers.csv
+/delivery_partners.csv
+/orders.csv
+/restaurants.csv
+/staffs.csv
 /venv
