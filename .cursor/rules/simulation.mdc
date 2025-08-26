@@ -1,0 +1,9 @@
+---
+description: 
+globs: 
+alwaysApply: true
+---
+[simulation.py](mdc:simulation.py) must first simulate the dataset containing records of entitites as per [entities.yaml](mdc:entities.yaml)
+
+
+[simulation.py](mdc:simulation.py) must simulate the dataset of actitivies performed by the [entities.yaml](mdc:entities.yaml) as per [activities.yaml](mdc:activities.yaml) while maintaining the relationship semantics according to the [relationships.yaml](mdc:relationships.yaml)

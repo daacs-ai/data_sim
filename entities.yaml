@@ -1,0 +1,119 @@
+entities:
+  Order:
+    id: Order_ID
+    attributes:
+      - Order size
+        values : 
+          - Small
+          - Medium
+          - Large
+      - Order Type
+        values:
+          - Delivery
+          - Pickup
+      - Order Value
+        values:
+          - $10
+          - $20
+          - $30
+          - $40
+          - $50
+          - $60
+          - $70
+      - Preparation Time
+        values:
+          - 10 minutes
+          - 15 minutes
+          - 20 minutes    
+      - Is Prepared
+        values:
+          - Yes
+          - No
+      - Is Received
+        values:
+          - Yes
+          - No
+      - Is Cancelled
+        values:
+          - Yes
+          - No
+      - Is Delivered
+        values:
+         - Yes
+         - No 
+    scope: Restaurant Order Fulfillment
+    type: System Entity
+
+  Restaurant:
+    id: Restaurant_ID
+    attributes:
+      - Cuisine_type
+        values:
+          - Italian
+          - Mexican
+          - Japanese
+          - Indian
+          - American
+          - French
+          - Thai
+          - Mediterranean
+          - Indian
+          - Chinese
+          - Korean
+          - Vietnamese
+      - Location
+        values:
+          - New York
+          - Los Angeles
+          - Chicago
+          - Houston
+          - Miami
+    scope: Restaurant Order Fulfillment
+    type: System Entity
+
+  Customer:
+    id: Customer_ID
+    attributes:
+      - Customer Segment
+        values:
+          - Business
+          - Casual
+          - Family
+          - Group
+          - Kids
+    scope: Restaurant Order Fulfillment
+    type: User Entity
+
+  Delivery Partner:
+    id: Partner_ID
+    attributes:
+      - Delivery_time
+        values:
+          - 10 minutes
+          - 15 minutes
+          - 20 minutes
+          - 25 minutes
+          - 30 minutes
+      - Location
+        values:
+          - New York
+          - Los Angeles
+          - Chicago
+          - Houston
+          - Miami
+    scope: Restaurant Order Fulfillment
+    type: User Entity
+
+  Staff:
+    id: Staff_ID
+    attributes:
+      - Role
+        values:
+          - Manager
+          - Suppport
+          - Cook
+          - Packaging
+          - Delivery  Partner
+    scope: Restaurant Order Fulfillment
+    type: User Entity
+

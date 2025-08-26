@@ -1,0 +1,67 @@
+activities:
+  - name: Receive Order
+    entity: Order
+    type: System Activity
+    attributes:
+      - Order_id
+    scope: Restaurant Order Fulfillment
+
+  - name: Enqueue Order
+    entity: Order
+    type: System Activity
+    attributes:
+      - Order_id
+    scope: Restaurant Order Fulfillment
+
+  - name: Accept Order
+    entity: Order
+    type: User Activity
+    attributes:
+      - Order_id
+    scope: Restaurant Order Fulfillment
+
+  - name: Prepare Food
+    entity: Staff
+    type: User Activity
+    attributes:
+      - Order_id
+      - Staff_id
+    scope: Restaurant Order Fulfillment
+
+  - name: Mark Order Ready
+    entity: Staff
+    type: User Activity
+    attributes:
+      - Staff_id
+    scope: Restaurant Order Fulfillment
+
+  - name: Order Delivery
+    entity: Delivery Partner
+    type: User Activity
+    attributes:
+      - Partner_id
+    scope: Restaurant Order Fulfillment
+
+  - name: Order Completed
+    entity: Order
+    type: User Activity
+    attributes:
+      - Order_id
+    scope: Restaurant Order Fulfillment
+
+  - name: Order Cancelled
+    entity: Order
+    type: User Activity
+    attributes:
+      - Order_id
+    scope: Restaurant Order Fulfillment
+
+  - name: Confirm Preparation
+    entity: Staff
+    type: User Activity
+    attributes:
+      - Order_id
+      - Staff_id
+    scope: Restaurant Order Fulfillment
+
+  

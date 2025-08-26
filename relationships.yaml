@@ -1,0 +1,21 @@
+    relationships:
+  - source_entity: Order
+    target_entity: Customer
+    relationship_type: many_to_one
+    via: Customer_ID (order placed by a customer)
+
+  - source_entity: Order
+    target_entity: Restaurant
+    relationship_type: many_to_one
+    via: Restaurant_ID (order belongs to a restaurant)
+
+  - source_entity: Order
+    target_entity: Delivery Partner
+    relationship_type: many_to_one
+    via: Partner_ID (for Order Delivery activity)
+
+  - source_entity: Staff
+    target_entity: Restaurant
+    relationship_type: many_to_one
+    via: Restaurant_ID (staff works for a restaurant)
+
