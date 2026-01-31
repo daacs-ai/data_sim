@@ -1,0 +1,85 @@
+version: 2
+
+models:
+  - name: time_spine
+    description: Time spine for MetricFlow semantic layer (DAY granularity)
+
+  - name: fact_markets
+    description: Market dimension table
+    columns:
+      - name: market_id
+        description: Primary key
+      - name: segment
+      - name: industry
+      - name: region
+
+  - name: fact_products
+    description: Product dimension table
+    columns:
+      - name: product_id
+        description: Primary key
+      - name: product_name
+      - name: category
+
+  - name: fact_accounts
+    description: Account fact table
+    columns:
+      - name: account_id
+        description: Primary key
+      - name: market_id
+        description: Foreign key to market
+      - name: account_type
+      - name: company_size
+      - name: lifecycle_stage
+      - name: start_date
+      - name: churn_date
+
+  - name: fact_users
+    description: User fact table
+    columns:
+      - name: user_id
+        description: Primary key
+      - name: account_id
+        description: Foreign key to account
+      - name: role
+      - name: activation_status
+      - name: created_at
+      - name: last_active
+
+  - name: fact_subscriptions
+    description: Subscription fact table
+    columns:
+      - name: subscription_id
+        description: Primary key
+      - name: account_id
+        description: Foreign key to account
+      - name: product_id
+        description: Foreign key to product
+      - name: plan_type
+      - name: seat_count
+      - name: status
+      - name: start_date
+      - name: end_date
+      - name: pricing_model
+
+  - name: fact_revenue
+    description: Revenue fact table
+    columns:
+      - name: revenue_id
+        description: Primary key
+      - name: subscription_id
+        description: Foreign key to subscription
+      - name: account_id
+        description: Foreign key to account
+      - name: amount
+      - name: revenue_type
+      - name: event_date
+
+# Semantic models disabled - requires time spine config (MetricFlow)
+# semantic_models:
+#   - name: b2b_saas_accounts
+#     description: B2B SaaS account semantic model
+#     model: ref('fact_accounts')
+#     ...
+#   - name: b2b_saas_revenue
+#     ...

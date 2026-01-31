@@ -1,177 +1,281 @@
+"""
+B2B SaaS Data Simulation - YAML-driven, relationship-aware.
+Generates synthetic entities and activities per entities.yaml, activities.yaml, relationships.yaml.
+"""
 import pandas as pd
 import random
 import uuid
+import yaml
+from pathlib import Path
 from faker import Faker
 from datetime import datetime, timedelta
 
 fake = Faker()
 
-
 # Config
-NUM_PROJECTS = 5
-NUM_TRIALS = 20
-NUM_FIELDS = 30
-NUM_USERS = 10
-NUM_SEEDS = 15
-NUM_OBSERVATIONS = 50
+CONFIG = {
+    "num_markets": 5,
+    "num_products": 4,
+    "num_accounts": 20,
+    "num_users_per_account": (1, 5),
+    "num_subscriptions_per_account": (0, 3),
+    "num_revenue_per_subscription": (1, 6),
+    "activities_per_entity": (1, 4),
+}
 
-# 1. Projects
-projects = pd.DataFrame([{
-    "project_id": str(uuid.uuid4()),
-    "project_objective": fake.sentence(),
-    "segment": fake.word(),
-    "sub_segment": fake.word()
-} for _ in range(NUM_PROJECTS)])
+# Enum values from schema
+ROLES = ["admin", "editor", "viewer"]
+LIFECYCLE_STAGES = ["prospect", "active", "churned"]
+ACCOUNT_TYPES = ["enterprise", "mid_market", "smb"]
+COMPANY_SIZES = ["1-10", "11-50", "51-200", "201-500", "500+"]
+PRODUCT_CATEGORIES = ["core", "add-on"]
+PLAN_TYPES = ["free", "starter", "professional", "enterprise"]
+PRICING_MODELS = ["seat", "usage"]
+REVENUE_TYPES = ["new", "expansion", "contraction", "churn", "reactivation"]
+SUBSCRIPTION_STATUSES = ["active", "paused", "cancelled"]
 
-# 2. Users
-users = pd.DataFrame([{
-    "user_id": str(uuid.uuid4()),
-    "name": fake.name()
-} for _ in range(NUM_USERS)])
 
-# 3. Seeds
-seeds = pd.DataFrame([{
-    "entity_id": str(uuid.uuid4()),
-    "accession_source": fake.word()
-} for _ in range(NUM_SEEDS)])
+def load_yaml(name: str) -> dict:
+    path = Path(__file__).parent / f"{name}.yaml"
+    with open(path) as f:
+        return yaml.safe_load(f)
 
-# 4. Fields
-fields = pd.DataFrame([{
-    "plot_id": str(uuid.uuid4()),
-    "field_location": fake.city(),
-    "region": fake.state(),
-    "user_id": random.choice(users["user_id"]),  # Add user_id for Field->User relationship
-    "trial_id": None  # Will be set when trials are created
-} for _ in range(NUM_FIELDS)])
 
-# 5. Trials (linked to Projects and Seeds)
-trials = pd.DataFrame([{
-    "trial_id": str(uuid.uuid4()),
-    "project_id": random.choice(projects["project_id"]),
-    "trial_type": fake.word(),
-    "design_type": fake.word(),
-    "year_of_trial": random.randint(2020, 2025),
-    "entries": random.randint(10, 50),  # Add missing attribute
-    "season": random.choice(["Spring", "Summer", "Fall", "Winter"]),  # Add missing attribute
-    "replications": random.randint(2, 5),  # Add missing attribute
-    "locations": random.randint(1, 3),  # Add missing attribute
-    "accession_source": random.choice(seeds["entity_id"]),  # Use entity_id instead of accession_source for relationship
-    "traits_to_be_captured": fake.sentence(),  # Add missing attribute
-    "field_design": random.choice(["RCBD", "CRD", "LSD"]),  # Add missing attribute
-    "field_ids": random.sample(list(fields["plot_id"]), k=3),
-    "user_id": random.choice(users["user_id"])
-} for _ in range(NUM_TRIALS)])
+def get_fk_relationship(relationships: list, source_entity: str, via: str) -> dict | None:
+    """Find relationship where source_entity has FK 'via' pointing to target."""
+    for r in relationships:
+        if r["source_entity"] == source_entity and via in str(r.get("via", "")):
+            return r
+    return None
 
-# Update fields with trial_id for the Field->Trial relationship
-for trial in trials.itertuples():
-    for field_id in trial.field_ids:
-        field_idx = fields[fields['plot_id'] == field_id].index
-        if len(field_idx) > 0:
-            fields.loc[field_idx[0], 'trial_id'] = trial.trial_id
 
-# 6. Activities: Create Project, Create Trial, Close Trial, Promote Entries, Record Observations, Plant, Harvest
-def simulate_activities():
-    activity_log = []
-    
-    # Create Project activities
-    for project in projects.itertuples():
-        activity_log.append({
-            "activity": "Create Project",
-            "project_id": project.project_id,
-            "user_id": random.choice(users["user_id"]),
-            "timestamp": fake.date_time_between(start_date='-3y', end_date='-2y')
+def sample_valid_ids(df: pd.DataFrame, id_col: str, n: int = 1) -> list:
+    """Sample n valid IDs from dataframe. Relationship-aware: only from existing rows."""
+    ids = df[id_col].dropna().unique().tolist()
+    if not ids:
+        return [] if n == 1 else [[]]
+    if n == 1:
+        return [random.choice(ids)]
+    return random.sample(ids, min(n, len(ids)))
+
+
+def generate_markets(n: int) -> pd.DataFrame:
+    segments = ["SMB", "Mid-Market", "Enterprise"]
+    industries = ["Technology", "Healthcare", "Finance", "Retail", "Manufacturing", "Education"]
+    regions = ["North America", "EMEA", "APAC", "LATAM"]
+    return pd.DataFrame([{
+        "market_id": str(uuid.uuid4()),
+        "segment": random.choice(segments),
+        "industry": random.choice(industries),
+        "region": random.choice(regions),
+    } for _ in range(n)])
+
+
+def generate_products(n: int) -> pd.DataFrame:
+    product_names = ["Platform Core", "Analytics Add-on", "API Gateway", "Integrations Hub",
+                     "Security Module", "Reporting Suite", "Automation Engine", "Support Plus"]
+    return pd.DataFrame([{
+        "product_id": str(uuid.uuid4()),
+        "product_name": product_names[i % len(product_names)],
+        "category": random.choice(PRODUCT_CATEGORIES),
+    } for i in range(n)])
+
+
+def generate_accounts(n: int, markets: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for _ in range(n):
+        market_id = sample_valid_ids(markets, "market_id")[0]
+        start = fake.date_between(start_date="-3y", end_date="-1y")
+        lifecycle = random.choice(LIFECYCLE_STAGES)
+        churn_date = fake.date_between(start_date=start, end_date="today") if lifecycle == "churned" and random.random() > 0.5 else None
+        rows.append({
+            "account_id": str(uuid.uuid4()),
+            "market_id": market_id,
+            "account_type": random.choice(ACCOUNT_TYPES),
+            "company_size": random.choice(COMPANY_SIZES),
+            "lifecycle_stage": lifecycle,
+            "start_date": start,
+            "churn_date": churn_date,
         })
-    
-    for trial in trials.itertuples():
-        # Create Trial
-        activity_log.append({
-            "activity": "Create Trial",
-            "trial_id": trial.trial_id,
-            "user_id": trial.user_id,
-            "timestamp": fake.date_time_between(start_date='-2y', end_date='-1y')
-        })
-        
-        # Promote Entries (for some trials)
-        if random.random() > 0.5:
-            activity_log.append({
-                "activity": "Promote Entries",
-                "trial_id": trial.trial_id,
-                "user_id": trial.user_id,
-                "timestamp": fake.date_time_between(start_date='-1y', end_date='-6m')
-            })
-        
-        # Close Trial
-        activity_log.append({
-            "activity": "Close Trial",
-            "trial_id": trial.trial_id,
-            "user_id": trial.user_id,
-            "trial_status": random.choice(["completed", "failed"]),
-            "timestamp": fake.date_time_between(start_date='-1y', end_date='now')
-        })
+    return pd.DataFrame(rows)
 
-        # Field activities
-        for field_id in trial.field_ids:
-            user_id = random.choice(users["user_id"])
-            
-            # Plant Seeds
-            activity_log.append({
-                "activity": "Plant Seeds",
-                "trial_id": trial.trial_id,
-                "plot_id": field_id,
-                "location_id": field_id,  # Add location_id attribute
-                "user_id": user_id,
-                "timestamp": fake.date_time_between(start_date='-1y', end_date='-6m')
+
+def generate_users(accounts: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for _, acc in accounts.iterrows():
+        n_users = random.randint(*CONFIG["num_users_per_account"])
+        for _ in range(n_users):
+            created = fake.date_time_between(start_date="-2y", end_date="-1m")
+            rows.append({
+                "user_id": str(uuid.uuid4()),
+                "account_id": acc["account_id"],
+                "role": random.choice(ROLES),
+                "activation_status": random.choice(["active", "pending", "inactive"]),
+                "created_at": created,
+                "last_active": fake.date_time_between(start_date=created, end_date="now") if random.random() > 0.2 else None,
             })
-            
-            # Harvest Plants
-            activity_log.append({
-                "activity": "Harvest Plants",
-                "trial_id": trial.trial_id,
-                "plot_id": field_id,
-                "location_id": field_id,  # Add location_id attribute
-                "user_id": user_id,
-                "timestamp": fake.date_time_between(start_date='-6m', end_date='now')
+    return pd.DataFrame(rows)
+
+
+def generate_subscriptions(accounts: pd.DataFrame, products: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for _, acc in accounts.iterrows():
+        n_subs = random.randint(*CONFIG["num_subscriptions_per_account"])
+        for _ in range(n_subs):
+            product_id = sample_valid_ids(products, "product_id")[0]
+            start = fake.date_between(start_date="-2y", end_date="-1m")
+            end = fake.date_between(start_date=start, end_date="today") if random.random() > 0.6 else None
+            rows.append({
+                "subscription_id": str(uuid.uuid4()),
+                "account_id": acc["account_id"],
+                "product_id": product_id,
+                "plan_type": random.choice(PLAN_TYPES),
+                "seat_count": random.randint(1, 100),
+                "status": random.choice(SUBSCRIPTION_STATUSES),
+                "start_date": start,
+                "end_date": end,
+                "pricing_model": random.choice(PRICING_MODELS),
             })
-            
-            # Record Trait Observations
+    return pd.DataFrame(rows)
+
+
+def generate_revenue(subscriptions: pd.DataFrame) -> pd.DataFrame:
+    rows = []
+    for _, sub in subscriptions.iterrows():
+        n_rev = random.randint(*CONFIG["num_revenue_per_subscription"])
+        for _ in range(n_rev):
+            event_date = fake.date_between(start_date=sub["start_date"], end_date="today")
+            rows.append({
+                "revenue_id": str(uuid.uuid4()),
+                "subscription_id": sub["subscription_id"],
+                "account_id": sub["account_id"],
+                "amount": round(random.uniform(100, 50000), 2),
+                "revenue_type": random.choice(REVENUE_TYPES),
+                "event_date": event_date,
+            })
+    return pd.DataFrame(rows)
+
+
+def simulate_activities(
+    entities: dict[str, pd.DataFrame],
+    activities_config: list,
+) -> pd.DataFrame:
+    """Generate activity events with timestamps. Relationship-aware FK assignment."""
+    log = []
+    accounts = entities["Account"]
+    users = entities["User"]
+    products = entities["Product"]
+    subscriptions = entities["Subscription"]
+
+    # Acquire - Account
+    for _, acc in accounts.iterrows():
+        for _ in range(random.randint(*CONFIG["activities_per_entity"])):
+            log.append({
+                "activity": "Acquire",
+                "account_id": acc["account_id"],
+                "timestamp": fake.date_time_between(start_date="-3y", end_date="now"),
+            })
+
+    # Activate - User
+    for _, user in users.iterrows():
+        created = user["created_at"]
+        if pd.isna(created):
+            created = "-1y"
+        for _ in range(random.randint(*CONFIG["activities_per_entity"])):
+            log.append({
+                "activity": "Activate",
+                "user_id": user["user_id"],
+                "account_id": user["account_id"],
+                "timestamp": fake.date_time_between(start_date=created, end_date="now"),
+            })
+
+    # Use - User + Product (many_to_many via usage)
+    for _, user in users.iterrows():
+        n_products = min(3, len(products)) if len(products) > 0 else 0
+        if n_products == 0:
+            continue
+        product_ids = sample_valid_ids(products, "product_id", n=random.randint(1, n_products))
+        for product_id in product_ids:
             for _ in range(random.randint(1, 3)):
-                activity_log.append({
-                    "activity": "Record Trait Observations",
-                    "trial_id": trial.trial_id,
-                    "plot_id": field_id,
-                    "user_id": user_id,
-                    "observation_id": str(uuid.uuid4()),  # Add observation_id attribute
-                    "observation_to_be_recorded_at": fake.date_time_between(start_date='-6m', end_date='now'),  # Add observation_to_be_recorded_at attribute
-                    "timestamp": fake.date_time_between(start_date='-6m', end_date='now')
+                log.append({
+                    "activity": "Use",
+                    "user_id": user["user_id"],
+                    "product_id": product_id,
+                    "timestamp": fake.date_time_between(start_date="-1y", end_date="now"),
                 })
-            
-            # Record Other Observations (for some fields)
-            if random.random() > 0.7:
-                activity_log.append({
-                    "activity": "Record Other Observations",
-                    "trial_id": trial.trial_id,
-                    "plot_id": field_id,
-                    "user_id": user_id,
-                    "observation_id": str(uuid.uuid4()),  # Add observation_id attribute
-                    "timestamp": fake.date_time_between(start_date='-6m', end_date='now')
+
+    # Convert - Account + Subscription
+    acc_subs = subscriptions.groupby("account_id")
+    for _, acc in accounts.iterrows():
+        subs = acc_subs.get_group(acc["account_id"]) if acc["account_id"] in acc_subs.groups else pd.DataFrame()
+        for _, sub in subs.iterrows():
+            if random.random() > 0.5:
+                log.append({
+                    "activity": "Convert",
+                    "account_id": acc["account_id"],
+                    "subscription_id": sub["subscription_id"],
+                    "timestamp": fake.date_time_between(start_date=sub["start_date"], end_date="now"),
                 })
-    
-    return pd.DataFrame(activity_log)
 
-activities = simulate_activities()
+    # Expand - Account + Subscription
+    for _, acc in accounts.iterrows():
+        subs = acc_subs.get_group(acc["account_id"]) if acc["account_id"] in acc_subs.groups else pd.DataFrame()
+        for _, sub in subs.iterrows():
+            if random.random() > 0.6:
+                log.append({
+                    "activity": "Expand",
+                    "account_id": acc["account_id"],
+                    "subscription_id": sub["subscription_id"],
+                    "timestamp": fake.date_time_between(start_date=sub["start_date"], end_date="now"),
+                })
 
-# Preview
-print("Projects:", projects.shape)
-print("Trials:", trials.shape)
-print("Fields:", fields.shape)
-print("Users:", users.shape)
-print("Seeds:", seeds.shape)
-print("Activities:", activities.shape)
+    # Retain - Account
+    for _, acc in accounts.iterrows():
+        for _ in range(random.randint(*CONFIG["activities_per_entity"])):
+            log.append({
+                "activity": "Retain",
+                "account_id": acc["account_id"],
+                "timestamp": fake.date_time_between(start_date="-1y", end_date="now"),
+            })
 
-# Optionally save to CSVs
-projects.to_csv("projects.csv", index=False)
-trials.to_csv("trials.csv", index=False)
-fields.to_csv("fields.csv", index=False)
-users.to_csv("users.csv", index=False)
-seeds.to_csv("seeds.csv", index=False)
-activities.to_csv("activities_log.csv", index=False)
+    return pd.DataFrame(log)
+
+
+def main():
+    entities_config = load_yaml("entities")
+    activities_config = load_yaml("activities")["activities"]
+    relationships_config = load_yaml("relationships")["relationships"]
+
+    # Generate entities in dependency order (relationship-aware)
+    markets = generate_markets(CONFIG["num_markets"])
+    products = generate_products(CONFIG["num_products"])
+    accounts = generate_accounts(CONFIG["num_accounts"], markets)
+    users = generate_users(accounts)
+    subscriptions = generate_subscriptions(accounts, products)
+    revenue = generate_revenue(subscriptions)
+
+    entities = {
+        "Market": markets,
+        "Product": products,
+        "Account": accounts,
+        "User": users,
+        "Subscription": subscriptions,
+        "Revenue": revenue,
+    }
+
+    activities = simulate_activities(entities, activities_config)
+
+    # Preview
+    for name, df in entities.items():
+        print(f"{name}: {df.shape}")
+    print("Activities:", activities.shape)
+
+    # Save CSVs
+    for name, df in entities.items():
+        df.to_csv(f"{name.lower()}.csv", index=False)
+    activities.to_csv("activities_log.csv", index=False)
+    print("Saved CSVs: market.csv, product.csv, account.csv, user.csv, subscription.csv, revenue.csv, activities_log.csv")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,12 @@
+# Copy to ~/.dbt/profiles.yml and add your password
+clickhouse-service:
+  target: dev
+  outputs:
+    dev:
+      type: clickhouse
+      schema: "B2B SaaS"
+      host: 3.108.206.137
+      port: 8123
+      user: nidhi
+      password: "YOUR_PASSWORD"  # Or: "{{ env_var('CLICKHOUSE_PASSWORD') }}"
+      secure: false

@@ -1,7 +1,14 @@
-/activities_log.csv
-/fields.csv
-/projects.csv
-/seeds.csv
-/trials.csv
-/users.csv
-/venv
+# Simulation output
+*.csv
+
+# Python
+venv
+.venv
+__pycache__
+*.pyc
+
+# dbt
+dbt/target
+dbt/dbt_packages
+dbt/logs
+profiles.yml

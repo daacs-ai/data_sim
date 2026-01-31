@@ -1,30 +1,45 @@
 relationships:
-  - source_entity: Trial
-    target_entity: Project
+  - source_entity: Account
+    target_entity: Market
     relationship_type: many_to_one
-    via: project_id
+    via: market_id
 
-  - source_entity: Trial
-    target_entity: Field
-    relationship_type: one_to_many
-    via: field_id (within Field IDs attribute)
+  - source_entity: User
+    target_entity: Account
+    relationship_type: many_to_one
+    via: account_id
 
-  - source_entity: Trial
-    target_entity: Seed
+  - source_entity: Subscription
+    target_entity: Account
+    relationship_type: many_to_one
+    via: account_id
+
+  - source_entity: Subscription
+    target_entity: Product
+    relationship_type: many_to_one
+    via: product_id
+
+  - source_entity: Revenue
+    target_entity: Subscription
+    relationship_type: many_to_one
+    via: subscription_id
+
+  - source_entity: Revenue
+    target_entity: Account
+    relationship_type: many_to_one
+    via: account_id
+
+  - source_entity: User
+    target_entity: Product
     relationship_type: many_to_many
-    via: Entries or Accession Source
+    via: usage_events (derived from product usage)
 
-  - source_entity: Field
-    target_entity: User
-    relationship_type: many_to_one
-    via: user_id
+  - source_entity: Account
+    target_entity: Revenue
+    relationship_type: one_to_many
+    via: account_id
 
-  - source_entity: Trial
-    target_entity: User
-    relationship_type: many_to_one
-    via: user_id (for Close Trial activity)
-
-  - source_entity: Field
-    target_entity: Trial
-    relationship_type: many_to_one
-    via: trial_id (for activities like Plant Seeds, Harvest Plants)
+  - source_entity: Market
+    target_entity: Revenue
+    relationship_type: one_to_many
+    via: market_id (derived via Account)

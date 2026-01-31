@@ -1,50 +1,65 @@
 entities:
-  Project:
-    id: project_id
+  Market:
+    id: market_id
     attributes:
-      - Project_ID
-      - Project Objective
-      - Segment
-      - Sub Segment
-    scope: Field Deployment Scope
-    type: System Entity
-    out_of_scope: true
-
-  Trial:
-    id: trial_id
-    attributes:
-      - Trial Type
-      - Design Type
-      - Year of Trial
-      - Entries
-      - Season
-      - Replications
-      - Locations
-      - Accession Source
-      - Traits to be Captured
-      - Field Design
-      - Field IDs
-    scope: Field Deployment Scope
-    type: System Entity
-
-  Field:
-    id: plot_id
-    attributes:
-      - Field Location
-      - Region
-    scope: Field Deployment Scope
-    type: System Entity
-
-  Seed:
-    id: entity_id
-    attributes:
-      - Accession Source
-    scope: Field Deployment Scope
+      - segment
+      - industry
+      - region
+    scope: B2B SaaS
     type: System Entity
 
   User:
     id: user_id
     attributes:
-      - User_ID
-    scope: Field Deployment Scope
+      - account_id
+      - role
+      - activation_status
+      - created_at
+      - last_active
+    scope: B2B SaaS
     type: User Entity
+
+  Account:
+    id: account_id
+    attributes:
+      - market_id
+      - account_type
+      - company_size
+      - lifecycle_stage
+      - start_date
+      - churn_date
+    scope: B2B SaaS
+    type: System Entity
+
+  Product:
+    id: product_id
+    attributes:
+      - product_name
+      - category
+    scope: B2B SaaS
+    type: System Entity
+
+  Subscription:
+    id: subscription_id
+    attributes:
+      - account_id
+      - product_id
+      - plan_type
+      - seat_count
+      - status
+      - start_date
+      - end_date
+      - pricing_model
+    scope: B2B SaaS
+    type: System Entity
+
+  Revenue:
+    id: revenue_id
+    attributes:
+      - subscription_id
+      - account_id
+      - amount
+      - revenue_type
+      - event_date
+    scope: B2B SaaS
+    type: System Entity

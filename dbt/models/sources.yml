@@ -1,0 +1,21 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Raw B2B SaaS data loaded from simulation into ClickHouse
+    schema: b2b_saas
+    tables:
+      - name: market
+        description: Market segments and regions
+      - name: product
+        description: Product catalog
+      - name: account
+        description: Customer accounts
+      - name: user
+        description: Users within accounts
+      - name: subscription
+        description: Subscriptions linking accounts to products
+      - name: revenue
+        description: Revenue events
+      - name: activities_log
+        description: Activity events with timestamps
