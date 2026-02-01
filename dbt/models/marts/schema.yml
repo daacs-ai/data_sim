@@ -3,6 +3,12 @@ version: 2
 models:
   - name: time_spine
     description: Time spine for MetricFlow semantic layer (DAY granularity)
+    columns:
+      - name: date_day
+        description: Base date column for daily granularity
+        granularity: day
+    time_spine:
+      standard_granularity_column: date_day
 
   - name: fact_markets
     description: Market dimension table
@@ -75,11 +81,58 @@ models:
       - name: revenue_type
       - name: event_date
 
-# Semantic models disabled - requires time spine config (MetricFlow)
-# semantic_models:
-#   - name: b2b_saas_accounts
-#     description: B2B SaaS account semantic model
-#     model: ref('fact_accounts')
-#     ...
-#   - name: b2b_saas_revenue
-#     ...
+semantic_models:
+  - name: b2b_saas_accounts
+    description: B2B SaaS account semantic model
+    model: ref('fact_accounts')
+    entities:
+      - name: account
+        type: primary
+        expr: account_id
+      - name: market
+        type: foreign
+        expr: market_id
+    dimensions:
+      - name: lifecycle_stage
+        type: categorical
+        expr: lifecycle_stage
+      - name: account_type
+        type: categorical
+        expr: account_type
+      - name: company_size
+        type: categorical
+        expr: company_size
+      - name: start_date
+        type: time
+        expr: start_date
+        type_params:
+          time_granularity: day
+
+  - name: b2b_saas_revenue
+    description: B2B SaaS revenue semantic model
+    model: ref('fact_revenue')
+    entities:
+      - name: revenue
+        type: primary
+        expr: revenue_id
+      - name: subscription
+        type: foreign
+        expr: subscription_id
+      - name: account
+        type: foreign
+        expr: account_id
+    dimensions:
+      - name: revenue_type
+        type: categorical
+        expr: revenue_type
+      - name: event_date
+        type: time
+        expr: event_date
+        type_params:
+          time_granularity: day
+    measures:
+      - name: total_revenue
+        agg: sum
+        expr: amount
+      - name: revenue_count
+        agg: count
